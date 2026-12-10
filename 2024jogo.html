@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coleta Seletiva Emocional 2024</title>
+    <style>
+        :root { --azul: #2196F3; --vermelho: #F44336; --verde: #4CAF50; --amarelo: #FBC02D; --marrom: #795548; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #f0f2f5; margin: 0; padding: 15px; display: flex; flex-direction: column; align-items: center; user-select: none; }
+        .container { max-width: 820px; width: 100%; background: white; padding: 25px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; box-sizing: border-box; margin-top: 35px; }
+        h1 { margin-top: 0; color: #2c3e50; font-size: 24px; margin-bottom: 5px; }
+        .subtitle { color: #7f8c8d; font-size: 14px; margin-bottom: 15px; }
+        .placar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; font-weight: bold; font-size: 15px; background: #f8f9fa; padding: 10px 18px; border-radius: 8px; }
+        .btn-dica { background: #e3f2fd; color: #1565c0; border: 1px solid #90caf9; padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: bold; transition: 0.2s; }
+        .btn-dica.ativo { background: #1565c0; color: white; }
+        .zona-origem { min-height: 175px; display: flex; align-items: center; justify-content: center; margin-bottom: 15px; background: #fafbfc; border: 2px dashed #d1d5db; border-radius: 12px; padding: 12px; }
+        .card-evento { background: #ffffff; border: 2px solid #2c3e50; padding: 18px; border-radius: 12px; font-size: 15px; font-weight: 500; width: 92%; max-height: 160px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); cursor: grab; line-height: 1.5; overflow-y: auto; text-align: center; transition: background-color 0.2s, border-color 0.2s; }
+        .card-evento:active { cursor: grabbing; }
+        .emocoes-tag { display: block; margin-top: 10px; font-size: 13px; background-color: #e1e8ed; color: #334155; padding: 5px 14px; border-radius: 20px; font-weight: bold; width: fit-content; margin: 10px auto 0 auto; border: 2px solid transparent; }
+        .box-feedback { min-height: 44px; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; }
+        .msg-feedback { padding: 10px 16px; border-radius: 8px; font-size: 13.5px; line-height: 1.4; display: none; width: 94%; }
+        .msg-erro { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; display: block; }
+        .msg-acerto { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; display: block; }
+        .instrucao-clique { font-size: 12px; color: #64748b; margin-bottom: 10px; }
+        .grid-lixeiras { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; justify-content: center; }
+        @media (max-width: 650px) { .grid-lixeiras { grid-template-columns: repeat(2, 1fr); } }
+        .lixeira { display: flex; flex-direction: column; align-items: center; padding: 12px 6px; border-radius: 12px; transition: all 0.2s; border: 2px solid #e2e8f0; cursor: pointer; background: #fff; }
+        .lixeira:hover, .lixeira.drag-over { background: #f0f4f8; border-color: #94a3b8; transform: translateY(-3px); }
+        .corpo-lixeira { width: 54px; height: 72px; border-radius: 4px 4px 12px 12px; position: relative; box-shadow: inset 0 -10px 0 rgba(0,0,0,0.15), 0 4px 8px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center; pointer-events: none; margin-top: 6px; }
+        .corpo-lixeira::before { content: ''; position: absolute; top: -7px; left: -3px; width: 60px; height: 7px; border-radius: 4px 4px 0 0; background: inherit; filter: brightness(1.1); }
+        .corpo-lixeira::after { content: '♻'; font-size: 22px; color: rgba(255, 255, 255, 0.8); }
+        .lixeira.azul .corpo-lixeira { background-color: var(--azul); }
+        .lixeira.vermelha .corpo-lixeira { background-color: var(--vermelho); }
+        .lixeira.verde .corpo-lixeira { background-color: var(--verde); }
+        .lixeira.amarela .corpo-lixeira { background-color: var(--amarelo); }
+        .lixeira.amarela .corpo-lixeira::after { color: rgba(0,0,0,0.4); }
+        .lixeira.marrom .corpo-lixeira { background-color: var(--marrom); }
+        .label-lixeira { margin-top: 8px; font-size: 13px; font-weight: bold; color: #1e293b; line-height: 1.2; pointer-events: none; }
+        .desc-lixeira { margin-top: 4px; font-size: 11px; color: #64748b; line-height: 1.25; pointer-events: none; padding: 0 2px; }
+        .tela-final { display: none; }
+        .btn-reiniciar { background-color: #2ecc71; color: white; border: none; padding: 12px 30px; font-size: 16px; font-weight: bold; border-radius: 25px; cursor: pointer; margin-top: 20px; }
+    </style>
+</head>
+<body>
+<a href="index.html" style="position: absolute; top: 10px; left: 10px; background: #e74c3c; color: white; padding: 10px; text-decoration: none; border-radius: 5px; font-weight: bold; z-index: 9999;">⬅ Voltar ao Menu</a>
+
+<div class="container">
+    <div id="tela-jogo">
+        <h1>Coleta Seletiva Emocional</h1>
+        <p class="subtitle">Triagem Cognitivo-Comportamental (Histórico Clínico 2024 Completo)</p>
+        <div class="placar">
+            <div>Progresso: <span id="progresso">1</span> / <span id="total-frases">0</span></div>
+            <div>Acertos: <span id="acertos">0</span></div>
+            <button id="btn-modo-dica" class="btn-dica" onclick="alternarModoDica()">💡 Dica de Cor: OFF</button>
+        </div>
+        <div class="zona-origem">
+            <div class="card-evento" id="card-evento" draggable="true">
+                <div id="texto-situacao"></div>
+                <div id="tag-emocao" class="emocoes-tag"></div>
+            </div>
+        </div>
+        <div class="box-feedback">
+            <div id="msg-feedback" class="msg-feedback"></div>
+        </div>
+        <div class="instrucao-clique">Arraste a carta ou <strong>clique diretamente na lixeira</strong>:</div>
+        <div class="grid-lixeiras">
+            <div class="lixeira azul" data-cor="azul" onclick="verificarResposta('azul')">
+                <div class="corpo-lixeira"></div>
+                <div class="label-lixeira">Reciclar<br>Expectativas</div>
+                <div class="desc-lixeira">Conflitos familiares, planos e o que não controlo</div>
+            </div>
+            <div class="lixeira vermelha" data-cor="vermelha" onclick="verificarResposta('vermelha')">
+                <div class="corpo-lixeira"></div>
+                <div class="label-lixeira">Limpar<br>Rigidez/Ego</div>
+                <div class="desc-lixeira">Necessidade de controle, teimosia e impor vontade</div>
+            </div>
+            <div class="lixeira verde" data-cor="verde" onclick="verificarResposta('verde')">
+                <div class="corpo-lixeira"></div>
+                <div class="label-lixeira">Fundir<br>Vulnerabilidade</div>
+                <div class="desc-lixeira">Autoconhecimento, limites saudáveis, alívio e acolhimento</div>
+            </div>
+            <div class="lixeira amarela" data-cor="amarela" onclick="verificarResposta('amarela')">
+                <div class="corpo-lixeira"></div>
+                <div class="label-lixeira">Derreter<br>Traumas/Culpa</div>
+                <div class="desc-lixeira">Mágoas antigas, lutos, culpa e dores do passado</div>
+            </div>
+            <div class="lixeira marrom" data-cor="marrom" onclick="verificarResposta('marrom')">
+                <div class="corpo-lixeira"></div>
+                <div class="label-lixeira">Compostar<br>Cansaço</div>
+                <div class="desc-lixeira">Dor física, sintomas, sobrecarga e exaustão</div>
+            </div>
+        </div>
+    </div>
+    <div id="tela-final" class="tela-final">
+        <h2>✨ Triagem de 2024 Totalmente Concluída! ✨</h2>
+        <p>Todas as 12 situações clínicas de 2024 foram processadas sob os critérios da TCC.</p>
+        <p id="resumo-final" style="font-weight: bold; color: #2c3e50;"></p>
+        <button class="btn-reiniciar" onclick="reiniciarJogo()">Jogar Novamente</button>
+    </div>
+</div>
+<script>
+    const dicasPorCor = {
+        "azul": "💡 Dica: Quando envolve conflitos com familiares, discussões ou expectativas sobre os outros, usamos <strong>Reciclar Expectativas (Azul)</strong>.",
+        "vermelha": "💡 Dica: Quando fala sobre querer controlar tudo, impor autoridade ou reagir com rigidez, usamos <strong>Limpar Rigidez/Ego (Vermelha)</strong>.",
+        "verde": "💡 Dica: Quando mostra progresso, autoconhecimento, pedido de ajuda ou regulação emocional, usamos <strong>Fundir Vulnerabilidade (Verde)</strong>.",
+        "amarela": "💡 Dica: Quando traz lutos, culpa, infância, ruminação ou desvalorização antiga, usamos <strong>Derreter Traumas/Culpa (Amarela)</strong>.",
+        "marrom": "💡 Dica: Quando envolve dor física, tendinite, luto com esgotamento, finanças ou sobrecarga da rotina, usamos <strong>Compostar Cansaço (Marrom)</strong>."
+    };
+
+    const coresHex = { "azul": "#2196F3", "vermelha": "#F44336", "verde": "#4CAF50", "amarela": "#FBC02D", "marrom": "#795548" };
+
+    const dadosBrutos2024 = [
+        "Problemas de comunicação filha (15 anos): saída Carnaval, relação sexual, pílula do dia seguinte.|➜ Transtorno, preocupação.|azul",
+        "Exames filha OK; raiva infantil (mãe culpava, sobrecarga irmãos); procrastinação profissional.|➜ Raiva, culpa.|amarela",
+        "Dificuldade de comunicação/autoridade filha; controlar a raiva; academia.|➜ Nervosa.|vermelha",
+        "Diretório humor; conflitos filha; preguiça vs procrastinação; ruminação política; infância.|➜ Feliz/ruminação.|amarela",
+        "Progresso controle emoções; criação de pais; desânimo discutindo filha; autoridade.|➜ Cansaço/desânimo.|verde",
+        "Conflitos namoro filha (medo sexo pré-casamento); roda da via; ajuda familiar.|➜ Medo/tristeza.|azul",
+        "Luto tia; conflitos filha; inventário familiar; estou regulamentado.|➜ Angústia/reflexiva.|marrom",
+        "Discussões familiares; viagem MG; exposição gradual de trabalho; TDAH marido/filha.|➜ Ansiosa.|azul",
+        "Secretaria de Emprego; conflitos financeiros; entrevista ansiosa; filha academia.|➜ Frustração/ansiedade.|marrom",
+        "Raiva filha; crise convulsiva; luto tio; viagem; desvalorização mãe.|➜ Raiva/tristeza.|amarela",
+        "Perda avó; discussão filha; tendinite; gerenciamento familiar; sobrecarga doméstica.|➜ Irritada, cansada.|marrom",
+        "Luto tio/leucemia tia; cobranças familiares; sou ansiedade.|➜ Isolada, ansiosa.|amarela"
+    ];
+
+    const bancoEventos = dadosBrutos2024.map(linha => {
+        const partes = linha.split('|');
+        return {
+            situacao: partes.shift().trim(),
+            emocao: partes.shift().trim(),
+            destino: partes.shift().trim()
+        };
+    });
+
+    let indiceAtual = 0, totalAcertos = 0, eventosEmJogo = new Array();
+    let modoDicaAtivo = false, errouNaAtual = false;
+
+    const card = document.getElementById('card-evento');
+    const tagEmocao = document.getElementById('tag-emocao');
+    const msgFeedback = document.getElementById('msg-feedback');
+    const lixeiras = document.querySelectorAll('.lixeira');
+
+    function iniciarJogo() {
+        eventosEmJogo = bancoEventos.slice().sort(() => Math.random() - 0.5);
+        indiceAtual = 0; totalAcertos = 0;
+        document.getElementById('total-frases').innerText = eventosEmJogo.length;
+        document.getElementById('tela-jogo').style.display = 'block';
+        document.getElementById('tela-final').style.display = 'none';
+        atualizarInterface();
+    }
+
+    function atualizarInterface() {
+        if (indiceAtual < eventosEmJogo.length) {
+            errouNaAtual = false;
+            msgFeedback.className = 'msg-feedback';
+            msgFeedback.style.display = 'none';
+            const itemAtual = eventosEmJogo.at(indiceAtual);
+            document.getElementById('progresso').innerText = indiceAtual + 1;
+            document.getElementById('acertos').innerText = totalAcertos;
+            document.getElementById('texto-situacao').innerText = itemAtual.situacao;
+            tagEmocao.innerText = itemAtual.emocao;
+            card.scrollTop = 0;
+            atualizarCorDica();
+        } else {
+            document.getElementById('tela-jogo').style.display = 'none';
+            document.getElementById('tela-final').style.display = 'block';
+            document.getElementById('resumo-final').innerText = `Você acertou ${totalAcertos} de ${eventosEmJogo.length} situações de primeira!`;
+        }
+    }
+
+    function alternarModoDica() {
+        modoDicaAtivo = !modoDicaAtivo;
+        const btn = document.getElementById('btn-modo-dica');
+        btn.innerText = modoDicaAtivo ? "💡 Dica de Cor: ON" : "💡 Dica de Cor: OFF";
+        btn.classList.toggle('ativo', modoDicaAtivo);
+        atualizarCorDica();
+    }
+
+    function atualizarCorDica() {
+        if (indiceAtual >= eventosEmJogo.length) return;
+        const corCerta = eventosEmJogo.at(indiceAtual).destino;
+        if (modoDicaAtivo) {
+            tagEmocao.style.borderColor = coresHex[corCerta];
+            tagEmocao.style.backgroundColor = coresHex[corCerta] + "22";
+        } else {
+            tagEmocao.style.borderColor = "transparent";
+            tagEmocao.style.backgroundColor = "#e1e8ed";
+        }
+    }
+
+    card.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', 'card'); });
+    lixeiras.forEach(lixeira => {
+        lixeira.addEventListener('dragover', (e) => { e.preventDefault(); lixeira.classList.add('drag-over'); });
+        lixeira.addEventListener('dragleave', () => { lixeira.classList.remove('drag-over'); });
+        lixeira.addEventListener('drop', (e) => { e.preventDefault(); lixeira.classList.remove('drag-over'); verificarResposta(lixeira.getAttribute('data-cor')); });
+    });
+
+    function verificarResposta(corLixeiraEscolhida) {
+        const corCerta = eventosEmJogo.at(indiceAtual).destino;
+        if (corLixeiraEscolhida === corCerta) {
+            if (!errouNaAtual) totalAcertos++;
+            document.getElementById('acertos').innerText = totalAcertos;
+            card.style.borderColor = '#2ecc71';
+            card.style.backgroundColor = '#e8f8f5';
+            msgFeedback.innerHTML = "✅ Muito bem! Classificação correta.";
+            msgFeedback.className = "msg-feedback msg-acerto";
+            setTimeout(() => {
+                card.style.borderColor = '#2c3e50';
+                card.style.backgroundColor = '#ffffff';
+                indiceAtual++;
+                atualizarInterface();
+            }, 700);
+        } else {
+            errouNaAtual = true;
+            card.style.borderColor = '#F44336';
+            card.style.backgroundColor = '#fdedec';
+            msgFeedback.innerHTML = dicasPorCor[corCerta];
+            msgFeedback.className = "msg-feedback msg-erro";
+            setTimeout(() => {
+                card.style.borderColor = '#2c3e50';
+                card.style.backgroundColor = '#ffffff';
+            }, 500);
+        }
+    }
+
+    function reiniciarJogo() { iniciarJogo(); }
+    window.onload = iniciarJogo;
+</script>
+</body>
+</html>
