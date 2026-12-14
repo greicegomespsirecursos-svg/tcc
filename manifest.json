@@ -1,9 +1,9 @@
 {
   "name": "Coleta Seletiva Emocional",
   "short_name": "Coleta TCC",
-  "id": "https://greicegomespsirecursos-svg.github.io/tcc/",
+  "id": "https://github.io",
   "start_url": "https://github.io",
-  "scope": "https://greicegomespsirecursos-svg.github.io/tcc/",
+  "scope": "https://github.io",
   "display": "standalone",
   "background_color": "#f0f2f5",
   "theme_color": "#2196F3",
