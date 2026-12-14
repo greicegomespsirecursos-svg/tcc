@@ -1,23 +1,20 @@
 {
   "name": "Coleta Seletiva Emocional",
   "short_name": "Coleta TCC",
-  "id": "https://github.io",
+  "description": "Aplicativo de jogos terapêuticos e recursos psicológicos voltados à coleta seletiva emocional.",
+  "id": "https://greicegomespsirecursos-svg.github.io/tcc/",
   "start_url": "https://github.io",
-  "scope": "https://github.io",
+  "scope": "https://greicegomespsirecursos-svg.github.io/tcc/",
   "display": "standalone",
+  "orientation": "portrait",
+  "lang": "pt-BR",
   "background_color": "#f0f2f5",
   "theme_color": "#2196F3",
   "icons": [
     {
       "src": "icon-512.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
       "purpose": "any"
     }
   ]
