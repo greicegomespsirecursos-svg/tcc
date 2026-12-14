@@ -1,7 +1,7 @@
 {
   "name": "Coleta Seletiva Emocional",
   "short_name": "Coleta TCC",
-  "description": "Aplicativo de jogos terapêuticos e recursos psicológicos voltados à coleta seletiva emocional.",
+  "description": "Aplicativo de jogos terapeuticos e recursos psicologicos voltados a coleta seletiva emocional.",
   "id": "https://github.io",
   "start_url": "https://github.io",
   "scope": "https://github.io",
